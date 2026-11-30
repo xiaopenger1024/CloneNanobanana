@@ -163,12 +163,14 @@ export async function POST(request: NextRequest) {
     console.log("Is array:", Array.isArray(data))
     console.log("===========================")
 
-    // Also increment generation_count for backward compatibility
-    await supabase.rpc("increment_generation_count", {
-      p_user_id: user.id,
-    }).catch(() => {
-      // Ignore error if function doesn't exist
-    })
+    // Keep the optional legacy counter separate from credit deduction.
+    try {
+      await supabase.rpc("increment_generation_count", {
+        p_user_id: user.id,
+      })
+    } catch {
+      // The legacy counter can be absent.
+    }
 
     // 尝试多种可能的解析方式
     let result: any = null
